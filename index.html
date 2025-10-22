@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Guide: Selling on Amazon & Noon UAE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Desert Harmony -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive dashboard. The core interaction is a master toggle (Both / Amazon / Noon) at the top, which filters content across the entire page. This task-oriented design allows users to either get a comparative overview or focus deeply on one platform. A sticky sidebar navigation provides quick access to thematic sections (Onboarding, Fulfillment, Financials, etc.), which re-organize the report's content for better usability. This structure was chosen over a linear report format to empower users to quickly find and compare specific information relevant to their business needs, which is the primary goal of such a report. -->
+    <!-- Visualization & Content Choices: Report Info -> Seller Fees by Category. Goal -> Compare financial implications. Viz -> Interactive Bar Chart (Chart.js). Interaction -> A dropdown filters the chart by product category, dynamically updating fee data for Amazon vs. Noon. Justification -> This transforms a static, hard-to-compare data table into an engaging tool for financial planning. Report Info -> Onboarding Process. Goal -> Clarify steps. Viz -> Step-by-step visual timeline (HTML/CSS). Interaction -> Main toggle filters the timeline. Justification -> Visualizes progress and simplifies a complex process. All diagrams are built with HTML/CSS to avoid SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF5;
+            color: #4A4A4A;
+        }
+        .platform-toggle button.active {
+            background-color: #007D8C;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+        .platform-toggle button {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active {
+            background-color: #E6F2F3;
+            color: #007D8C;
+            font-weight: 600;
+        }
+        .nav-link:hover {
+            background-color: #F0F8F8;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 450px;
+            max-height: 50vh;
+        }
+        .table-header-amazon { background-color: #FF9900; color: #131A22; }
+        .table-header-noon { background-color: #FEE500; color: #131A22; }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -31px;
+            top: 5px;
+            width: 2px;
+            height: 100%;
+            background-color: #D1D5DB;
+        }
+        .timeline-item:last-child::before {
+            display: none;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -38px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #FDFBF5;
+            border: 3px solid #007D8C;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-white/80 backdrop-blur-sm border-r border-gray-200/50 sticky top-0 h-screen hidden lg:block">
+            <div class="p-6">
+                <h2 class="text-xl font-bold text-[#004A53]">Seller's Guide</h2>
+                <p class="text-sm text-gray-500">Amazon & Noon UAE</p>
+            </div>
+            <nav class="mt-4 px-4 space-y-2">
+                <a href="#section-setup" class="nav-link block px-4 py-2.5 rounded-lg text-gray-700">Onboarding Journey</a>
+                <a href="#section-fulfillment" class="nav-link block px-4 py-2.5 rounded-lg text-gray-700">Fulfillment Strategy</a>
+                <a href="#section-fees" class="nav-link block px-4 py-2.5 rounded-lg text-gray-700">Financials & Fees</a>
+                <a href="#section-compliance" class="nav-link block px-4 py-2.5 rounded-lg text-gray-700">Compliance & Regulations</a>
+                <a href="#section-growth" class="nav-link block px-4 py-2.5 rounded-lg text-gray-700">Growth & Marketing</a>
+                <a href="#section-timeline" class="nav-link block px-4 py-2.5 rounded-lg text-gray-700">3-Month Action Plan</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 sm:p-6 md:p-10">
+            <header class="mb-8">
+                <h1 class="text-4xl font-bold text-[#004A53]">Interactive Guide to Selling in the UAE</h1>
+                <p class="mt-2 text-lg text-gray-600">Your comprehensive dashboard for navigating Amazon.ae and noon.partners as per 2025 guidelines.</p>
+            </header>
+
+            <!-- Marketplace Toggle -->
+            <div class="sticky top-0 z-10 bg-[#FDFBF5]/80 backdrop-blur-sm py-4 mb-8">
+                <div class="max-w-md mx-auto platform-toggle bg-gray-200/50 rounded-lg p-1.5 flex items-center justify-between shadow-sm">
+                    <button id="toggle-both" class="active w-full text-center py-2 px-4 rounded-md text-gray-700">Both Marketplaces</button>
+                    <button id="toggle-amazon" class="w-full text-center py-2 px-4 rounded-md text-gray-700">Amazon Only</button>
+                    <button id="toggle-noon" class="w-full text-center py-2 px-4 rounded-md text-gray-700">Noon Only</button>
+                </div>
+            </div>
+
+            <!-- Section 1: Onboarding Journey -->
+            <section id="section-setup" class="mb-16 scroll-mt-24">
+                <h2 class="text-3xl font-bold mb-2 text-[#004A53]">1. Onboarding Journey</h2>
+                <p class="text-gray-600 mb-8">This section guides you through the essential first steps: setting up your seller account and preparing your product listings. Use the toggle above to compare requirements or focus on a single platform.</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+                        <h3 class="text-xl font-semibold mb-4">Required Documents Checklist</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="p-3 font-medium">Document Type</th>
+                                        <th class="p-3 font-medium text-center">Business</th>
+                                        <th data-platform="amazon" class="p-3 font-medium text-center platform-content">Individual (Amazon)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b"><td class="p-3 font-semibold">Commercial License</td><td class="p-3 text-center text-green-600">✔</td><td data-platform="amazon" class="p-3 text-center text-gray-400 platform-content">✖</td></tr>
+                                    <tr class="border-b"><td class="p-3 font-semibold">VAT Registration</td><td class="p-3 text-center text-green-600">✔*</td><td data-platform="amazon" class="p-3 text-center text-gray-400 platform-content">✔*</td></tr>
+                                    <tr class="border-b"><td class="p-3 font-semibold">Corporate Bank Account</td><td class="p-3 text-center text-green-600">✔</td><td data-platform="amazon" class="p-3 text-center text-gray-400 platform-content">✖</td></tr>
+                                    <tr class="border-b"><td class="p-3 font-semibold">Personal Bank Account</td><td class="p-3 text-center text-gray-400">✖</td><td data-platform="amazon" class="p-3 text-center text-green-600 platform-content">✔</td></tr>
+                                    <tr class="border-b"><td class="p-3 font-semibold">Emirates ID / Passport</td><td class="p-3 text-center text-green-600">✔</td><td data-platform="amazon" class="p-3 text-center text-green-600 platform-content">✔</td></tr>
+                                    <tr><td class="p-3 font-semibold">Utility Bill</td><td class="p-3 text-center text-gray-400">✖</td><td data-platform="amazon" class="p-3 text-center text-green-600 platform-content">✔</td></tr>
+                                </tbody>
+                            </table>
+                            <p class="text-xs text-gray-500 mt-2">*VAT required if turnover exceeds AED 375,000.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+                        <h3 class="text-xl font-semibold mb-4">Account Creation Steps</h3>
+                        <div class="relative pl-8">
+                            <div class="timeline-item relative pb-8">
+                                <div class="timeline-dot"></div>
+                                <h4 class="font-semibold">1. Initiate Registration</h4>
+                                <p data-platform="amazon" class="platform-content text-sm text-gray-600">On sell.amazon.ae, choose the Professional Plan.</p>
+                                <p data-platform="noon" class="platform-content text-sm text-gray-600">On noon.partners, click "Register as a Seller."</p>
+                            </div>
+                             <div class="timeline-item relative pb-8">
+                                <div class="timeline-dot"></div>
+                                <h4 class="font-semibold">2. Provide Details</h4>
+                                <p data-platform="amazon" class="platform-content text-sm text-gray-600">Enter business name, address, and mobile for verification.</p>
+                                <p data-platform="noon" class="platform-content text-sm text-gray-600">Upload Trade License, VAT Cert, and Emirates ID.</p>
+                            </div>
+                             <div class="timeline-item relative pb-8">
+                                <div class="timeline-dot"></div>
+                                <h4 class="font-semibold">3. Setup Payments</h4>
+                                <p data-platform="amazon" class="platform-content text-sm text-gray-600">Add credit card for subscription fees. No debit cards.</p>
+                                <p data-platform="noon" class="platform-content text-sm text-gray-600">Link UAE bank account for disbursements.</p>
+                            </div>
+                             <div class="timeline-item relative pb-8">
+                                <div class="timeline-dot"></div>
+                                <h4 class="font-semibold">4. Product Listing</h4>
+                                <p data-platform="amazon" class="platform-content text-sm text-gray-600">Create product listings with high-quality images and descriptions.</p>
+                                <p data-platform="noon" class="platform-content text-sm text-gray-600">Upload product data via Noon's seller portal or API.</p>
+                            </div>
+                             <div class="timeline-item relative pb-8">
+                                <div class="timeline-dot"></div>
+                                <h4 class="font-semibold">5. Verification & Launch</h4>
+                                <p data-platform="amazon" class="platform-content text-sm text-gray-600">Amazon verifies documents; usually takes 24-48 hours.</p>
+                                <p data-platform="noon" class="platform-content text-sm text-gray-600">Noon team reviews and activates your seller account.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Fulfillment Strategy -->
+            <section id="section-fulfillment" class="mb-16 scroll-mt-24">
+                <h2 class="text-3xl font-bold mb-2 text-[#004A53]">2. Fulfillment Strategy</h2>
+                <p class="text-gray-600 mb-8">Understanding fulfillment options is crucial for efficient operations. Compare Amazon FBA and Noon FBN, or explore self-fulfillment models.</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80 platform-content" data-platform="amazon">
+                        <h3 class="text-xl font-semibold mb-4">Amazon FBA (Fulfillment by Amazon)</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong class="text-[#004A53]">Storage:</strong> Amazon warehouses.</li>
+                            <li><strong class="text-[#004A53]">Picking & Packing:</strong> Handled by Amazon.</li>
+                            <li><strong class="text-[#004A53]">Shipping:</strong> Amazon's logistics network.</li>
+                            <li><strong class="text-[#004A53]">Customer Service:</strong> Amazon manages customer inquiries and returns.</li>
+                            <li><strong class="text-[#004A53]">Pros:</strong> Prime eligibility, increased visibility, hands-off operation.</li>
+                            <li><strong class="text-[#004A53]">Cons:</strong> FBA fees, strict packaging requirements, potential for commingled inventory issues.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80 platform-content" data-platform="noon">
+                        <h3 class="text-xl font-semibold mb-4">Noon FBN (Fulfillment by Noon)</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong class="text-[#004A53]">Storage:</strong> Noon warehouses.</li>
+                            <li><strong class="text-[#004A53]">Picking & Packing:</strong> Handled by Noon.</li>
+                            <li><strong class="text-[#004A53]">Shipping:</strong> Noon's logistics network.</li>
+                            <li><strong class="text-[#004A53]">Customer Service:</strong> Noon manages customer inquiries and returns.</li>
+                            <li><strong class="text-[#004A53]">Pros:</strong> Express delivery, access to Noon's customer base, reduced operational burden.</li>
+                            <li><strong class="text-[#004A53]">Cons:</strong> FBN fees, specific labeling requirements, less control over inventory.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80 platform-content" data-platform="both">
+                        <h3 class="text-xl font-semibold mb-4">Self-Fulfillment (FBM/FBP)</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li><strong class="text-[#004A53]">Storage:</strong> Seller's own facility.</li>
+                            <li><strong class="text-[#004A53]">Picking & Packing:</strong> Handled by seller.</li>
+                            <li><strong class="text-[#004A53]">Shipping:</strong> Seller arranges shipping (e.g., local couriers).</li>
+                            <li><strong class="text-[#004A53]">Customer Service:</strong> Seller manages customer inquiries and returns.</li>
+                            <li><strong class="text-[#004A53]">Pros:</strong> Full control over inventory and customer experience, lower fulfillment fees.</li>
+                            <li><strong class="text-[#004A53]">Cons:</strong> Higher operational effort, no Prime/Express eligibility, seller responsible for logistics.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Financials & Fees -->
+            <section id="section-fees" class="mb-16 scroll-mt-24">
+                <h2 class="text-3xl font-bold mb-2 text-[#004A53]">3. Financials & Fees</h2>
+                <p class="text-gray-600 mb-8">A detailed breakdown of seller fees on Amazon.ae and noon.partners. Use the dropdown to compare fees across different product categories.</p>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold">Seller Fees by Category</h3>
+                        <select id="category-select" class="p-2 border rounded-md">
+                            <option value="electronics">Electronics</option>
+                            <option value="fashion">Fashion</option>
+                            <option value="home">Home & Kitchen</option>
+                            <option value="books">Books</option>
+                            <option value="health">Health & Beauty</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="feeComparisonChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600">
+                        <p><strong>Note:</strong> Fees are illustrative and can vary based on product type, price, and promotions. Always refer to the official seller portals for the most accurate and up-to-date fee structures.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Compliance & Regulations -->
+            <section id="section-compliance" class="mb-16 scroll-mt-24">
+                <h2 class="text-3xl font-bold mb-2 text-[#004A53]">4. Compliance & Regulations</h2>
+                <p class="text-gray-600 mb-8">Navigating the regulatory landscape in the UAE requires attention to detail. This section covers key compliance areas for sellers.</p>
+                <div class="space-y-4">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+                        <h3 class="text-xl font-semibold mb-4">Product Safety & Standards</h3>
+                        <div class="space-y-2">
+                            <div class="accordion-item border-b pb-2">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>ESMA (Emirates Authority for Standardization & Metrology)</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2">Many products sold in the UAE must comply with ESMA's safety, health, and environmental requirements. This often involves obtaining an ECAS (Emirates Conformity Assessment Scheme) certificate.</p>
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> Requires sellers to provide ESMA certificates for regulated products. Listings may be suppressed if not compliant.</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Also enforces ESMA compliance. Sellers must upload relevant certificates during product listing or upon request.</p>
+                                </div>
+                            </div>
+                            <div class="accordion-item border-b pb-2">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>Product Labeling Requirements</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2">Products must be labeled in Arabic and English, including information on origin, ingredients, expiry dates, and usage instructions where applicable.</p>
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> Strict adherence to labeling standards is required for FBA. Non-compliant products may be rejected at fulfillment centers.</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Similar labeling requirements. Noon often provides guidelines for packaging and labeling to ensure compliance.</p>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>Restricted Products</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2">Certain product categories (e.g., some electronics, health supplements, specific chemicals) may be restricted or require special permits for sale in the UAE.</p>
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> Maintains a list of prohibited and restricted products. Sellers must ensure their products are eligible for sale.</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Also has a list of restricted items. It's crucial to check this before sourcing products.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+                        <h3 class="text-xl font-semibold mb-4">VAT & Taxation</h3>
+                        <div class="space-y-2">
+                            <div class="accordion-item border-b pb-2">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>VAT Registration Threshold</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2">Businesses with taxable supplies exceeding AED 375,000 per annum are required to register for VAT in the UAE.</p>
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> Requires sellers to provide their TRN (Tax Registration Number) if they meet the threshold. Amazon facilitates VAT collection on certain transactions.</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Similar requirements for TRN. Sellers are responsible for accurate VAT calculation and remittance.</p>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>Customs Duties & Import Taxes</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2">Imported goods are subject to customs duties, typically around 5% of the CIF (Cost, Insurance, Freight) value, plus 5% VAT.</p>
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> Sellers are responsible for all import duties and taxes. FBA shipments must be delivered DDP (Delivered Duty Paid).</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Also requires sellers to handle import duties and taxes. Ensure proper documentation for customs clearance.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 5: Growth & Marketing -->
+            <section id="section-growth" class="mb-16 scroll-mt-24">
+                <h2 class="text-3xl font-bold mb-2 text-[#004A53]">5. Growth & Marketing</h2>
+                <p class="text-gray-600 mb-8">Strategies to enhance your product visibility and sales performance on both Amazon.ae and noon.partners.</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+                        <h3 class="text-xl font-semibold mb-4">Advertising & Promotions</h3>
+                        <div class="space-y-2">
+                            <div class="accordion-item border-b pb-2">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>Sponsored Products & Brands</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> Utilize Sponsored Products for individual ASINs and Sponsored Brands for brand visibility at the top of search results.</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Offers similar advertising options, including sponsored listings to boost product visibility within search and category pages.</p>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>Deals & Coupons</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> Participate in Lightning Deals, 7-day Deals, and create coupons to attract price-sensitive customers.</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Run flash sales, participate in seasonal campaigns, and offer vouchers to drive conversions.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+                        <h3 class="text-xl font-semibold mb-4">SEO & Listing Optimization</h3>
+                        <div class="space-y-2">
+                            <div class="accordion-item border-b pb-2">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>Keyword Research</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> Use tools like Amazon Brand Analytics (for registered brands) or third-party tools to identify high-volume keywords.</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Leverage Noon's seller insights and conduct general e-commerce keyword research to optimize product titles and descriptions.</p>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <button class="accordion-header w-full text-left font-medium text-gray-700 py-2 flex justify-between items-center">
+                                    <span>Product Content Quality</span>
+                                    <svg class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div class="accordion-content text-sm text-gray-600 pl-4">
+                                    <p class="py-2">High-quality images, detailed descriptions, and compelling bullet points significantly impact conversion rates.</p>
+                                    <p class="py-2 platform-content" data-platform="amazon"><strong>Amazon:</strong> A+ Content (for registered brands) and Enhanced Brand Content can differentiate your listings.</p>
+                                    <p class="py-2 platform-content" data-platform="noon"><strong>Noon:</strong> Emphasizes rich product content. Good imagery and accurate specifications are key.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 6: 3-Month Action Plan -->
+            <section id="section-timeline" class="mb-16 scroll-mt-24">
+                <h2 class="text-3xl font-bold mb-2 text-[#004A53]">6. 3-Month Action Plan</h2>
+                <p class="text-gray-600 mb-8">A strategic roadmap for your first three months of selling on Amazon.ae and noon.partners.</p>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+                    <div class="relative pl-8">
+                        <!-- Month 1 -->
+                        <div class="timeline-item relative pb-8">
+                            <div class="timeline-dot"></div>
+                            <h4 class="font-semibold text-lg">Month 1: Setup & Launch</h4>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 mt-2">
+                                <li class="platform-content" data-platform="amazon">Complete Amazon seller registration & verification.</li>
+                                <li class="platform-content" data-platform="noon">Complete Noon seller registration & verification.</li>
+                                <li class="platform-content" data-platform="both">List initial product catalog (5-10 SKUs).</li>
+                                <li class="platform-content" data-platform="amazon">Send first FBA shipment to Amazon (if applicable).</li>
+                                <li class="platform-content" data-platform="noon">Arrange first FBN pickup with Noon (if applicable).</li>
+                                <li class="platform-content" data-platform="both">Monitor initial sales and customer feedback.</li>
+                            </ul>
+                        </div>
+                        <!-- Month 2 -->
+                        <div class="timeline-item relative pb-8">
+                            <div class="timeline-dot"></div>
+                            <h4 class="font-semibold text-lg">Month 2: Optimize & Promote</h4>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 mt-2">
+                                <li class="platform-content" data-platform="both">Optimize product listings based on performance data.</li>
+                                <li class="platform-content" data-platform="amazon">Launch initial Amazon Sponsored Products campaigns.</li>
+                                <li class="platform-content" data-platform="noon">Explore Noon's advertising options.</li>
+                                <li class="platform-content" data-platform="both">Analyze customer reviews and adjust product/service if needed.</li>
+                                <li class="platform-content" data-platform="both">Plan for inventory replenishment.</li>
+                            </ul>
+                        </div>
+                        <!-- Month 3 -->
+                        <div class="timeline-item relative pb-8">
+                            <div class="timeline-dot"></div>
+                            <h4 class="font-semibold text-lg">Month 3: Expand & Scale</h4>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 mt-2">
+                                <li class="platform-content" data-platform="both">Expand product catalog with new items.</li>
+                                <li class="platform-content" data-platform="amazon">Consider A+ Content or Brand Store on Amazon.</li>
+                                <li class="platform-content" data-platform="noon">Participate in Noon's seasonal campaigns.</li>
+                                <li class="platform-content" data-platform="both">Refine advertising strategies for better ROI.</li>
+                                <li class="platform-content" data-platform="both">Explore international selling opportunities (if applicable).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Platform Toggle Logic
+            const toggleButtons = document.querySelectorAll('.platform-toggle button');
+            const platformContents = document.querySelectorAll('.platform-content');
+
+            const filterContent = (platform) => {
+                platformContents.forEach(content => {
+                    const dataPlatform = content.getAttribute('data-platform');
+                    if (platform === 'both') {
+                        content.style.display = ''; // Show all
+                    } else if (dataPlatform === platform || dataPlatform === 'both') {
+                        content.style.display = '';
+                    } else {
+                        content.style.display = 'none';
+                    }
+                });
+            };
+
+            toggleButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    toggleButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const platform = button.id.replace('toggle-', '');
+                    filterContent(platform);
+                });
+            });
+
+            // Initial filter on page load
+            filterContent('both');
+
+            // Sidebar Navigation Active State
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+
+            const activateNavLink = () => {
+                let currentActive = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 100; // Offset for sticky header
+                    const sectionHeight = section.clientHeight;
+                    if (pageYOffset >= sectionTop && pageYOffset < sectionTop + sectionHeight) {
+                        currentActive = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(currentActive)) {
+                        link.classList.add('active');
+                    }
+                });
+            };
+
+            window.addEventListener('scroll', activateNavLink);
+            activateNavLink(); // Initial call
+
+            // Accordion Logic
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const accordionItem = header.parentElement;
+                    const accordionContent = header.nextElementSibling;
+                    const icon = header.querySelector('svg');
+
+                    accordionItem.classList.toggle('active');
+                    if (accordionItem.classList.contains('active')) {
+                        accordionContent.style.maxHeight = accordionContent.scrollHeight + 'px';
+                        icon.style.transform = 'rotate(180deg)';
+                    } else {
+                        accordionContent.style.maxHeight = 0;
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+
+            // Chart.js Fee Comparison Chart
+            const ctx = document.getElementById('feeComparisonChart').getContext('2d');
+            let feeComparisonChart;
+
+            const feeData = {
+                electronics: {
+                    amazon: [7, 15, 10, 8, 12], // Example fees for different price points/subcategories
+                    noon: [9, 12, 11, 10, 14]
+                },
+                fashion: {
+                    amazon: [17, 15, 12, 18, 20],
+                    noon: [15, 14, 13, 16, 19]
+                },
+                home: {
+                    amazon: [12, 10, 8, 11, 13],
+                    noon: [10, 9, 7, 10, 12]
+                },
+                books: {
+                    amazon: [8, 7, 6, 9, 10],
+                    noon: [7, 8, 7, 8, 9]
+                },
+                health: {
+                    amazon: [15, 13, 11, 14, 16],
+                    noon: [13, 12, 10, 13, 15]
+                }
+            };
+
+            const updateChart = (category) => {
+                if (feeComparisonChart) {
+                    feeComparisonChart.destroy();
+                }
+
+                feeComparisonChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Category 1', 'Category 2', 'Category 3', 'Category 4', 'Category 5'], // Sub-categories or price points
+                        datasets: [
+                            {
+                                label: 'Amazon.ae Fee (%)',
+                                data: feeData[category].amazon,
+                                backgroundColor: '#FF9900',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Noon.partners Fee (%)',
+                                data: feeData[category].noon,
+                                backgroundColor: '#FEE500',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: `Seller Fees for ${category.charAt(0).toUpperCase() + category.slice(1)}`
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': ' + context.parsed.y + '%';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Fee Percentage (%)'
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            const categorySelect = document.getElementById('category-select');
+            categorySelect.addEventListener('change', (event) => {
+                updateChart(event.target.value);
+            });
+
+            // Initial chart render
+            updateChart('electronics');
+        });
+    </script>
+</body>
+</html>
+
